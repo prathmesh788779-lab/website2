@@ -2,14 +2,9 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
 import { Star, MapPin, Phone, Mail, MessageCircle, Menu, X, Calendar, Users, ExternalLink, Award, Sparkles, Users as UsersIcon, Waves, Utensils, Car, Wifi } from "lucide-react";
-import { Calendar as CalendarComponent } from "./components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "./components/ui/popover";
 import { Toaster, toast } from "sonner";
-import { format } from "date-fns";
-import axios from "axios";
 import "@/App.css";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const CONTACT_PHONE = "6282427265";
 const WHATSAPP_NUMBER = "916282427265";
 
@@ -41,10 +36,6 @@ const AnimatedSection = ({ children, className = "", delay = 0 }) => {
 
 // Booking Modal Component
 const BookingModal = ({ isOpen, onClose }) => {
-  const [checkIn, setCheckIn] = useState(null);
-  const [checkOut, setCheckOut] = useState(null);
-  const [guests, setGuests] = useState(2);
-
   const otaLinks = [
     {
       name: "Expedia",
@@ -77,7 +68,7 @@ const BookingModal = ({ isOpen, onClose }) => {
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="relative w-full max-w-lg bg-white shadow-2xl"
+        className="relative w-full max-w-md bg-white shadow-2xl"
       >
         <button onClick={onClose} className="absolute top-4 right-4 p-2 hover:bg-gray-100 transition-colors z-10" data-testid="close-booking-modal">
           <X size={24} className="text-navy" />
@@ -87,56 +78,13 @@ const BookingModal = ({ isOpen, onClose }) => {
           <h2 className="text-2xl font-playfair">Book Your Experience</h2>
         </div>
         <div className="p-8">
-          <div className="grid grid-cols-2 gap-4 mb-6">
-            <div>
-              <label className="text-xs uppercase tracking-wider text-gray-500 mb-2 block font-manrope">Check In</label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <button className="w-full flex items-center gap-2 border border-gray-200 px-4 py-3 hover:border-gold transition-colors text-left" data-testid="checkin-picker">
-                    <Calendar size={18} className="text-gold" />
-                    <span className="text-sm">{checkIn ? format(checkIn, "MMM dd, yyyy") : "Select date"}</span>
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <CalendarComponent mode="single" selected={checkIn} onSelect={setCheckIn} disabled={(date) => date < new Date()} initialFocus />
-                </PopoverContent>
-              </Popover>
-            </div>
-            <div>
-              <label className="text-xs uppercase tracking-wider text-gray-500 mb-2 block font-manrope">Check Out</label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <button className="w-full flex items-center gap-2 border border-gray-200 px-4 py-3 hover:border-gold transition-colors text-left" data-testid="checkout-picker">
-                    <Calendar size={18} className="text-gold" />
-                    <span className="text-sm">{checkOut ? format(checkOut, "MMM dd, yyyy") : "Select date"}</span>
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <CalendarComponent mode="single" selected={checkOut} onSelect={setCheckOut} disabled={(date) => date < (checkIn || new Date())} initialFocus />
-                </PopoverContent>
-              </Popover>
-            </div>
-          </div>
-          <div className="mb-8">
-            <label className="text-xs uppercase tracking-wider text-gray-500 mb-2 block font-manrope">Guests</label>
-            <div className="flex items-center gap-4 border border-gray-200 px-4 py-3">
-              <Users size={18} className="text-gold" />
-              <button onClick={() => setGuests(Math.max(1, guests - 1))} className="w-8 h-8 flex items-center justify-center border border-gray-200 hover:border-gold transition-colors">-</button>
-              <span className="w-8 text-center font-semibold">{guests}</span>
-              <button onClick={() => setGuests(Math.min(10, guests + 1))} className="w-8 h-8 flex items-center justify-center border border-gray-200 hover:border-gold transition-colors">+</button>
-            </div>
-          </div>
-          <div className="flex items-center gap-4 mb-6">
-            <div className="flex-1 h-px bg-gray-200"></div>
-            <span className="text-xs text-gray-400 uppercase tracking-wider">Book via</span>
-            <div className="flex-1 h-px bg-gray-200"></div>
-          </div>
+          <p className="text-gray-600 text-sm mb-6 text-center">Choose your preferred booking platform:</p>
           <div className="space-y-3">
             {otaLinks.map((ota) => (
               <button
                 key={ota.name}
                 onClick={() => window.open(ota.url, "_blank", "noopener,noreferrer")}
-                className={`w-full ${ota.color} text-white py-4 flex items-center justify-center gap-3 hover:opacity-90 transition-opacity group`}
+                className={`w-full ${ota.color} text-white py-4 flex items-center justify-center gap-3 hover:opacity-90 transition-all hover:scale-[1.02] group`}
                 data-testid={`book-via-${ota.name.toLowerCase()}`}
               >
                 <span className="text-sm font-semibold tracking-wide uppercase">Book via {ota.name}</span>
@@ -233,8 +181,7 @@ const WhatsAppFloat = () => (
 // Main Landing Page
 function App() {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
-  const [formData, setFormData] = useState({ name: "", phone: "", email: "", event_type: "Wedding", event_date: "", guest_count: "", message: "" });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState({ name: "", phone: "", event_type: "Wedding", event_date: "", message: "" });
 
   const features = [
     { icon: Award, title: "Iconic Architecture", desc: "Signature blue design on NH-44" },
@@ -257,18 +204,21 @@ function App() {
 
   const galleryImages = [IMAGES.hero, IMAGES.aerial, IMAGES.pool, IMAGES.room1, IMAGES.room2, IMAGES.wedding];
 
-  const handleEnquiry = async (e) => {
+  // Send enquiry via WhatsApp
+  const handleEnquiry = (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    try {
-      await axios.post(`${BACKEND_URL}/api/enquiries/event`, formData);
-      toast.success("Enquiry submitted! We'll contact you soon.");
-      setFormData({ name: "", phone: "", email: "", event_type: "Wedding", event_date: "", guest_count: "", message: "" });
-    } catch (error) {
-      toast.error("Failed to submit. Please try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
+    const message = `Hi, I'm interested in Silver Stone Park Resort.
+
+*Name:* ${formData.name}
+*Phone:* ${formData.phone}
+*Event Type:* ${formData.event_type}
+*Event Date:* ${formData.event_date || 'Not specified'}
+*Message:* ${formData.message || 'N/A'}`;
+
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, "_blank");
+    toast.success("Redirecting to WhatsApp...");
+    setFormData({ name: "", phone: "", event_type: "Wedding", event_date: "", message: "" });
   };
 
   return (
@@ -372,7 +322,7 @@ function App() {
             </AnimatedSection>
             <AnimatedSection delay={0.2}>
               <div className="grid grid-cols-2 gap-6">
-                {amenities.map((amenity, index) => (
+                {amenities.map((amenity) => (
                   <motion.div key={amenity.title} whileHover={{ scale: 1.05 }} className="p-6 border border-gray-200 hover:border-gold transition-colors">
                     <amenity.icon className="w-8 h-8 text-gold mb-4" />
                     <h3 className="font-playfair text-navy text-lg mb-1">{amenity.title}</h3>
@@ -444,13 +394,15 @@ function App() {
                     <option value="Wedding" className="text-navy">Wedding</option>
                     <option value="Corporate Event" className="text-navy">Corporate Event</option>
                     <option value="Birthday" className="text-navy">Birthday</option>
+                    <option value="Stay Booking" className="text-navy">Stay Booking</option>
                     <option value="Other" className="text-navy">Other</option>
                   </select>
                   <input type="date" value={formData.event_date} onChange={(e) => setFormData({ ...formData, event_date: e.target.value })} className="bg-white/10 border border-white/20 text-white px-4 py-3 focus:border-gold focus:outline-none" data-testid="enquiry-date-input" />
                 </div>
                 <textarea rows={4} placeholder="Tell us about your event..." value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} className="w-full bg-white/10 border border-white/20 text-white px-4 py-3 placeholder-white/50 focus:border-gold focus:outline-none resize-none" data-testid="enquiry-message-textarea" />
-                <button type="submit" disabled={isSubmitting} className="bg-gold text-white px-10 py-4 text-xs uppercase tracking-widest font-semibold hover:bg-gold/90 transition-all disabled:opacity-50" data-testid="enquiry-submit-btn">
-                  {isSubmitting ? "Submitting..." : "Submit Enquiry"}
+                <button type="submit" className="bg-gold text-white px-10 py-4 text-xs uppercase tracking-widest font-semibold hover:bg-gold/90 transition-all flex items-center gap-3" data-testid="enquiry-submit-btn">
+                  <MessageCircle size={18} />
+                  Send via WhatsApp
                 </button>
               </form>
             </AnimatedSection>
